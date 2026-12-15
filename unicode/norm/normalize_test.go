@@ -18,7 +18,6 @@ import (
 	"testing"
 	"unicode/utf8"
 
-	"golang.org/x/text/internal/testtext"
 	"golang.org/x/text/transform"
 )
 
@@ -107,7 +106,7 @@ var cgj = GraphemeJoiner
 
 var decomposeSegmentTests = []PositionTest{
 	// illegal runes
-	{"\xC2", 0, ""},
+	{"\xC2", 1, ""},
 	{"\xC0", 1, "\xC0"},
 	{"\u00E0\x80", 2, "\u0061\u0300"},
 	// starter
@@ -142,7 +141,7 @@ var decomposeSegmentTests = []PositionTest{
 	// U+FF9E is a starter, but decomposes to U+3099, which is not.
 	{grave(30) + "\uff9e", 60, grave(30) + cgj},
 	// ends with incomplete UTF-8 encoding
-	{"\xCC", 0, ""},
+	{"\xCC", 1, ""},
 	{"\u0300\xCC", 2, "\u0300"},
 }
 
@@ -467,7 +466,7 @@ var quickSpanNFCTests = []spanTest{
 func runSpanTests(t *testing.T, name string, f Form, testCases []spanTest) {
 	for i, tc := range testCases {
 		s := fmt.Sprintf("Bytes/%s/%d=%+q/atEOF=%v", name, i, pc(tc.input), tc.atEOF)
-		ok := testtext.Run(t, s, func(t *testing.T) {
+		ok := t.Run(s, func(t *testing.T) {
 			n, err := f.Span([]byte(tc.input), tc.atEOF)
 			if n != tc.n || err != tc.err {
 				t.Errorf("\n got %d, %v;\nwant %d, %v", n, err, tc.n, tc.err)
@@ -477,7 +476,7 @@ func runSpanTests(t *testing.T, name string, f Form, testCases []spanTest) {
 			continue // Don't do the String variant if the Bytes variant failed.
 		}
 		s = fmt.Sprintf("String/%s/%d=%+q/atEOF=%v", name, i, pc(tc.input), tc.atEOF)
-		testtext.Run(t, s, func(t *testing.T) {
+		t.Run(s, func(t *testing.T) {
 			n, err := f.SpanString(tc.input, tc.atEOF)
 			if n != tc.n || err != tc.err {
 				t.Errorf("\n got %d, %v;\nwant %d, %v", n, err, tc.n, tc.err)
@@ -664,6 +663,11 @@ var appendTestsNFC = []AppendTest{
 		"",
 		"a" + rep(0x0305, maxNonStarters+4) + "\u0316",
 		"a" + rep(0x0305, maxNonStarters) + cgj + "\u0316" + rep(0x305, 4),
+	},
+	{ // illegal rune
+		"",
+		"\xf3\xcc\x80",
+		"\xf3\xcc\x80",
 	},
 
 	{ // Combine across non-blocking non-starters.

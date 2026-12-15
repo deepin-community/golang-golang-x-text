@@ -1,0 +1,8 @@
+# Test data not source code
+very-long-line-length-in-source-file * [unicode/norm/tables*]
+very-long-line-length-in-source-file * [encoding/testdata/*]
+very-long-line-length-in-source-file * [internal/export/idna/*]
+very-long-line-length-in-source-file * [cases/tables*]
+very-long-line-length-in-source-file * [language/testdata/*]
+very-long-line-length-in-source-file * [collate/tools/colcmp/chars.go:525]
+very-long-line-length-in-source-file * [internal/language/tables.go:3487]

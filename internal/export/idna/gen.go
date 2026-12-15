@@ -72,7 +72,7 @@ func genTables() {
 		}
 	})
 
-	ucd.Parse(gen.OpenUnicodeFile("idna", "", "IdnaMappingTable.txt"), func(p *ucd.Parser) {
+	ucd.Parse(gen.OpenUnicodeFile("", "", "idna/IdnaMappingTable.txt"), func(p *ucd.Parser) {
 		r := p.Rune(0)
 
 		// The mappings table explicitly defines surrogates as invalid.
@@ -278,4 +278,8 @@ func (c *normCompacter) Print(w io.Writer) (retErr error) {
 	}
 	p("\n}\n\n")
 	return
+}
+
+func allowedSTD3(r rune) bool {
+	return r >= 0x80 || '0' <= r && r <= '9' || 'a' <= r && r <= 'z' || r == '-' || r == '.'
 }
