@@ -1,2 +1,3 @@
 0001-Disable-failed-test-TestCountMallocs.patch
 0002-Skip-TestLinking-in-language-display.patch
+CVE-2026-56852.patch
